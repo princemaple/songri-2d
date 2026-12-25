@@ -18,3 +18,4 @@ Browser DWG/DXF viewer (Angular, zoneless) built on `@mlightcad/cad-simple-viewe
 - Fonts are fetched at runtime from jsDelivr (`mlightcad/cad-data`). Many are proprietary, so don't copy them into this repo without a licence.
 - `#file=<url>` loads a remote file (the host must allow CORS).
 - `src/app/viewer/scale.ts` detects the drawing ratio (viewport scale, else the dimensions' DIMLFAC) and scales measurements by patching library internals. It also shows them in metric by default: a non-metric header is relabelled as mm, not converted. Recheck lengths, areas and DXF dimension overrides after upgrading `@mlightcad/*`.
+- `src/app/viewer/export-png.ts` replaces the library's PNG export, which came out darker than the screen and with 1px lines. It wraps WebGL draw calls to thicken lines, so compare an export with the screen after upgrading `three` or `@mlightcad/*`.

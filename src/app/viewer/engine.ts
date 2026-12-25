@@ -3,7 +3,6 @@ import {
   AcApFindLayoutHit,
   AcApI18n,
   AcApLayerInfo,
-  AcApRasterImageConvertor,
   AcApSettingManager,
   AcEdOpenMode,
   acapFindText,
@@ -17,6 +16,7 @@ import {
 } from '@mlightcad/data-model';
 import {AcDbLibreDwgConverter} from '@mlightcad/libredwg-converter';
 
+import {exportPng} from './export-png';
 import {
   type Ratio,
   detectRatio,
@@ -176,6 +176,6 @@ export class Engine {
   }
 
   async savePng() {
-    await new AcApRasterImageConvertor('png').convert(undefined, 4096);
+    await exportPng(this.manager.curView, 4096);
   }
 }
