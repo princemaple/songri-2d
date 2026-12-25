@@ -14,7 +14,7 @@ import type {Engine, Hit, Layer, Layout} from './engine';
 type Status = 'empty' | 'loading' | 'ready' | 'failed';
 
 const MODEL_3D = /\.(step|stp|iges|igs|brep|stl|obj|3dm|ifc|fcstd|glb|gltf|3ds|fbx|ply|off|3mf)$/i;
-const RATIOS = [1, 2, 5, 10, 20, 25, 50, 100, 150, 200, 500, 1000];
+const RATIOS = [1, 2, 4, 5, 8, 10, 20, 25, 50, 100, 150, 200, 500, 1000];
 
 @Component({
   selector: 'app-viewer',
