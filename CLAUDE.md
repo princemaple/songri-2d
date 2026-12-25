@@ -12,7 +12,7 @@ Browser DWG/DXF viewer (Angular, zoneless) built on `@mlightcad/cad-simple-viewe
 - `src/app/build-info.ts` is generated (gitignored) by `scripts/build-info.mjs`. If you call `ng serve` / `ng build` directly, run `bun run build-info` first.
 - The `@mlightcad/*` packages, `three` and `lodash-es` must move together: the viewer pins exact peer versions, and the converter has to match its `data-model`.
 - `src/app/viewer/engine.ts` pulls in several MB. Only import it dynamically (type imports are fine). `Viewer.preload` fetches it and the worker files right after the first render.
-- `public/_headers` caches the hashed files for good. The files in `workers/` have no hash, so they must keep revalidating.
+- `public/_headers` caches the hashed files for good. The files in `workers/` have no hash, so they must keep revalidating. `worker/index.js` only answers requests that match no file, to keep 404s out of that cache; `scripts/cf-output.mjs` bundles it for the deploy.
 - LibreDWG is GPL-3.0. It stays in its own worker file, copied to `workers/` with its licence; keep the credit in the footer.
 - A damaged DWG "opens" as an empty drawing without an error, so `Engine.open` treats an empty drawing as a failure.
 - Fonts are fetched at runtime from jsDelivr (`mlightcad/cad-data`). Many are proprietary, so don't copy them into this repo without a licence.

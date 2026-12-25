@@ -16,7 +16,7 @@
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "deploy": "bun run build && cf deploy ./dist/songri-2d/browser",
+    "deploy": "bun run build && node scripts/cf-output.mjs && cf deploy --prebuilt",
     "cf:whoami": "cf auth whoami"
   },
   "dependencies": {
