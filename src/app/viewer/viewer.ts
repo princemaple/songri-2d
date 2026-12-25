@@ -42,6 +42,9 @@ export class Viewer {
   truncated = signal(false);
 
   ready = computed(() => this.status() === 'ready');
+  // shown from the start of loading: the engine frames the drawing once, so the canvas must
+  // already have its final size by then
+  panels = computed(() => this.status() === 'loading' || this.ready());
   allVisible = computed(() => this.layers().every(layer => this.isVisible(layer)));
 
   constructor() {
@@ -112,8 +115,6 @@ export class Viewer {
       this.layouts.set(this.engine.layouts());
       this.activeLayout.set(this.engine.activeLayout());
       this.status.set('ready');
-      // the side panel and layout tabs shrink the canvas, so frame again once they are laid out
-      requestAnimationFrame(() => setTimeout(() => this.fit()));
     } catch (error) {
       console.error(error);
       this.fail('打开图纸时出错。可在 CAD 中另存为 DXF 后重试。');

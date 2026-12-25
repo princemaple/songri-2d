@@ -14,9 +14,11 @@
   <span class="ml-auto truncate text-sm opacity-60">{{ fileName() }}</span>
 </div>
 
-<div class="flex min-h-0 flex-1">
-  @if (ready()) {
-  <aside class="flex w-72 shrink-0 flex-col border-r border-gray-200 text-sm">
+<div class="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
+  @if (panels()) {
+  <aside
+    class="flex h-2/5 shrink-0 flex-col border-t border-gray-200 text-sm md:h-auto md:w-72 md:border-t-0 md:border-r"
+  >
     <form class="flex gap-2 p-2" (submit)="$event.preventDefault(); search(query.value)">
       <input
         #query
@@ -25,7 +27,7 @@
         aria-label="查找图中文字"
         class="min-w-0 flex-1 rounded border border-solid border-gray-300 px-2 py-1"
       />
-      <button type="submit" class="cursor-pointer px-2">查找</button>
+      <button type="submit" class="cursor-pointer px-2" [disabled]="!ready()">查找</button>
     </form>
     @if (hits(); as found) {
     <div class="flex items-center justify-between px-3 py-1">
@@ -77,7 +79,7 @@
   </aside>
   }
 
-  <main class="flex min-w-0 flex-1 flex-col">
+  <main class="flex min-h-0 min-w-0 flex-1 flex-col">
     <div class="relative min-h-0 flex-1">
       <div #host class="absolute inset-0 isolate overflow-hidden"></div>
       @if (status() === 'empty') {
@@ -100,8 +102,11 @@
       </div>
       }
     </div>
-    @if (ready() && layouts().length > 1) {
-    <nav aria-label="布局" class="flex shrink-0 overflow-x-auto border-t border-gray-200 text-sm">
+    @if (panels()) {
+    <nav
+      aria-label="布局"
+      class="flex h-8 shrink-0 overflow-x-auto border-t border-gray-200 text-sm"
+    >
       @for (layout of layouts(); track layout.id) {
       <button
         type="button"
