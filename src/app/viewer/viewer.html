@@ -43,6 +43,13 @@
     />
   </label>
   }
+  <label class="ratio units" title="公制：一律显示公制单位；按图纸：使用图纸文件中设置的单位">
+    <span>单位</span>
+    <select #unitSelect [disabled]="!ready()" (change)="setMetric(unitSelect.value === 'metric')">
+      <option value="metric" [selected]="metric()">公制</option>
+      <option value="drawing" [selected]="!metric()">按图纸</option>
+    </select>
+  </label>
   <button mat-stroked-button (click)="run('switchbg')" [disabled]="!ready()">切换背景</button>
   <button mat-stroked-button (click)="savePng()" [disabled]="!ready()">导出 PNG</button>
   <span class="ml-auto truncate text-sm opacity-60">{{ fileName() }}</span>

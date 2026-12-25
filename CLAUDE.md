@@ -16,4 +16,4 @@ Browser DWG/DXF viewer (Angular, zoneless) built on `@mlightcad/cad-simple-viewe
 - A damaged DWG "opens" as an empty drawing without an error, so `Engine.open` treats an empty drawing as a failure.
 - Fonts are fetched at runtime from jsDelivr (`mlightcad/cad-data`). Many are proprietary, so don't copy them into this repo without a licence.
 - `#file=<url>` loads a remote file (the host must allow CORS).
-- `src/app/viewer/scale.ts` detects the drawing ratio (viewport scale, else the dimensions' DIMLFAC) and scales measurements by patching library internals. Recheck lengths, areas and DXF dimension overrides after upgrading `@mlightcad/*`.
+- `src/app/viewer/scale.ts` detects the drawing ratio (viewport scale, else the dimensions' DIMLFAC) and scales measurements by patching library internals. It also shows them in metric by default: a non-metric header is relabelled as mm, not converted. Recheck lengths, areas and DXF dimension overrides after upgrading `@mlightcad/*`.

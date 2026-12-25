@@ -10,8 +10,11 @@ import {
   AcDbAlignedDimension,
   type AcDbDatabase,
   AcDbDiametricDimension,
+  AcDbFormatter,
+  AcDbLinearUnits,
   AcDbPlotPaperUnits,
   AcDbRadialDimension,
+  AcDbUnitsValue,
   AcDbViewport,
   acdbIsDefaultPaperSpaceViewport,
 } from '@mlightcad/data-model';
@@ -104,10 +107,11 @@ AcDbAlignedDimension.prototype.dxfInFields = function (filer) {
 };
 
 let factor = 1;
+let forceMetric = true;
 const areaDatabases = new WeakMap<AcDbDatabase, AcDbDatabase>();
 
 /**
- * Makes measurement labels of this drawing follow `setLengthFactor`. The library formats areas with
+ * Makes measurement labels of this drawing follow `setMeasurementFormat`. The library formats areas with
  * its length formatter, so area code gets a stand-in database that applies the factor twice.
  */
 export function scaleMeasurements(db: AcDbDatabase) {
@@ -116,15 +120,33 @@ export function scaleMeasurements(db: AcDbDatabase) {
   }
   const formatter = db.formatter;
   const format = formatter.formatLength.bind(formatter);
+  const metric = new AcDbFormatter(metricDatabase(db));
   // only measurements ask for units; the others are coordinates and typed input
-  formatter.formatLength = (value, options) =>
-    format(options?.showUnits ? value * factor : value, options);
+  formatter.formatLength = (value, options) => {
+    const length = options?.showUnits ? value * factor : value;
+    return forceMetric ? metric.formatLength(length, options) : format(length, options);
+  };
   const areaFormatter: typeof formatter = Object.create(formatter);
   areaFormatter.formatLength = (value, options) => formatter.formatLength(value * factor, options);
   const areaDb: AcDbDatabase = Object.create(db, {formatter: {value: areaFormatter}});
   areaDatabases.set(db, areaDb);
   // the library passes the stand-in on when an area is edited
   areaDatabases.set(areaDb, areaDb);
+}
+
+/**
+ * Our drawings are metric, but many carry the inch header of an imperial template. Lengths are then
+ * shown as decimal millimetres, unconverted, instead of with foot and inch marks.
+ */
+function metricDatabase(db: AcDbDatabase): AcDbDatabase {
+  return Object.create(db, {
+    insunits: {
+      get: () => (db.insunits in METRIC ? db.insunits : AcDbUnitsValue.Millimeters),
+    },
+    lunits: {
+      get: () => (db.lunits === AcDbLinearUnits.Scientific ? db.lunits : AcDbLinearUnits.Decimal),
+    },
+  });
 }
 
 const areaDatabase = (db: AcDbDatabase) => areaDatabases.get(db) ?? db;
@@ -141,8 +163,14 @@ AcApMeasureAreaCmd.prototype.execute = function (context) {
 };
 
 /** Also updates the measurements already on the active layout. */
-export function setLengthFactor(value: number, view: AcTrView2d, db: AcDbDatabase) {
-  factor = value;
+export function setMeasurementFormat(
+  lengthFactor: number,
+  metric: boolean,
+  view: AcTrView2d,
+  db: AcDbDatabase,
+) {
+  factor = lengthFactor;
+  forceMetric = metric;
   for (const group of view.htmlTransientManager.groupsOnLayer(MEASUREMENT_LAYER)) {
     if (group.layoutId && group.layoutId !== view.activeLayoutBtrId) {
       continue;

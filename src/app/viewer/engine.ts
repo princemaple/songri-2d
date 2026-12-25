@@ -17,7 +17,13 @@ import {
 } from '@mlightcad/data-model';
 import {AcDbLibreDwgConverter} from '@mlightcad/libredwg-converter';
 
-import {type Ratio, detectRatio, lengthFactor, scaleMeasurements, setLengthFactor} from './scale';
+import {
+  type Ratio,
+  detectRatio,
+  lengthFactor,
+  scaleMeasurements,
+  setMeasurementFormat,
+} from './scale';
 
 export type Layer = AcApLayerInfo;
 export type Hit = AcApFindLayoutHit;
@@ -114,10 +120,14 @@ export class Engine {
     return detectRatio(this.database, this.activeLayout());
   }
 
-  /** Applies to the active layout, so call it again after a layout change. */
-  setRatio(ratio: Ratio) {
+  /**
+   * Applies to the active layout, so call it again after a layout change. Without `metric`, lengths
+   * use the units of the drawing's header.
+   */
+  setMeasurementFormat(ratio: Ratio, metric: boolean) {
     const db = this.database;
-    setLengthFactor(lengthFactor(db, this.activeLayout(), ratio), this.manager.curView, db);
+    const factor = lengthFactor(db, this.activeLayout(), ratio);
+    setMeasurementFormat(factor, metric, this.manager.curView, db);
   }
 
   setLayerVisible(layer: Layer, visible: boolean) {

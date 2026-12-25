@@ -49,6 +49,10 @@
     }
   }
 
+  &.units select {
+    width: 112px;
+  }
+
   option {
     background: #fff;
     color: #1a1b1f;

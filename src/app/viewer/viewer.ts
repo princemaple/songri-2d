@@ -49,6 +49,7 @@ export class Viewer {
   private chosenRatios = signal<Record<string, number | undefined>>({});
   chosenRatio = computed(() => this.chosenRatios()[this.activeLayout()]);
   ratio = computed(() => this.chosenRatio() ?? this.detectedRatio() ?? 1);
+  metric = signal(true);
   private editingRatio = signal(false);
   customRatio = computed(() => {
     const chosen = this.chosenRatio();
@@ -166,7 +167,7 @@ export class Viewer {
     this.activeLayout.set(this.engine!.activeLayout());
     this.detectedRatio.set(this.engine!.detectRatio());
     this.editingRatio.set(false);
-    this.engine!.setRatio(this.ratio());
+    this.applyMeasurementFormat();
   }
 
   selectRatio(value: string) {
@@ -187,7 +188,16 @@ export class Viewer {
 
   private chooseRatio(ratio?: number) {
     this.chosenRatios.update(chosen => ({...chosen, [this.activeLayout()]: ratio}));
-    this.engine!.setRatio(this.ratio());
+    this.applyMeasurementFormat();
+  }
+
+  setMetric(metric: boolean) {
+    this.metric.set(metric);
+    this.applyMeasurementFormat();
+  }
+
+  private applyMeasurementFormat() {
+    this.engine!.setMeasurementFormat(this.ratio(), this.metric());
   }
 
   search(query: string) {
