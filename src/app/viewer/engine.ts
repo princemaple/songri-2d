@@ -17,6 +17,7 @@ import {
 import {AcDbLibreDwgConverter} from '@mlightcad/libredwg-converter';
 
 import {exportPng} from './export-png';
+import './font-init';
 import './line-colors';
 import {
   type Ratio,
