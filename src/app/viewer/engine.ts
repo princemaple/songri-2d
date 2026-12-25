@@ -17,6 +17,7 @@ import {
 import {AcDbLibreDwgConverter} from '@mlightcad/libredwg-converter';
 
 import {exportPng} from './export-png';
+import './line-colors';
 import {
   type Ratio,
   detectRatio,
@@ -87,6 +88,8 @@ export class Engine {
   async open(name: string, content: ArrayBuffer): Promise<boolean> {
     // the library leaves the labels of the previous drawing on screen
     this.manager.curView.htmlTransientManager.clear();
+    // text in a font we don't have is lost if it is drawn before the fallback fonts are there
+    await this.manager.awaitPresetFontsReady();
     // review mode is the least that allows measuring
     const opened = await this.manager.openDocument(name, content, {mode: AcEdOpenMode.Review});
     // a damaged DWG "opens" as an empty drawing, so an empty one counts as a failure
