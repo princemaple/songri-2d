@@ -17,6 +17,8 @@ import {
 } from '@mlightcad/data-model';
 import {AcDbLibreDwgConverter} from '@mlightcad/libredwg-converter';
 
+import {type Ratio, detectRatio, lengthFactor, scaleMeasurements, setLengthFactor} from './scale';
+
 export type Layer = AcApLayerInfo;
 export type Hit = AcApFindLayoutHit;
 export interface Layout {
@@ -65,12 +67,15 @@ export class Engine {
 
   /** Resolves to false when the file can't be read or holds nothing to draw. */
   async open(name: string, content: ArrayBuffer): Promise<boolean> {
+    // the library leaves the labels of the previous drawing on screen
+    this.manager.curView.htmlTransientManager.clear();
     // review mode is the least that allows measuring
     const opened = await this.manager.openDocument(name, content, {mode: AcEdOpenMode.Review});
     // a damaged DWG "opens" as an empty drawing, so an empty one counts as a failure
     if (!opened || this.isEmpty()) {
       return false;
     }
+    scaleMeasurements(this.database);
     this.unwatchLayers?.();
     const store = this.manager.curDocument.layerStore;
     const publish = () => this.onLayers(store.getLayers());
@@ -102,6 +107,17 @@ export class Engine {
 
   setLayout(id: string) {
     acdbHostApplicationServices().layoutManager.setCurrentLayoutBtrId(id, this.database);
+  }
+
+  /** Of the active layout; undefined when it can't be told. */
+  detectRatio() {
+    return detectRatio(this.database, this.activeLayout());
+  }
+
+  /** Applies to the active layout, so call it again after a layout change. */
+  setRatio(ratio: Ratio) {
+    const db = this.database;
+    setLengthFactor(lengthFactor(db, this.activeLayout(), ratio), this.manager.curView, db);
   }
 
   setLayerVisible(layer: Layer, visible: boolean) {

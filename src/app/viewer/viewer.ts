@@ -14,6 +14,7 @@ import type {Engine, Hit, Layer, Layout} from './engine';
 type Status = 'empty' | 'loading' | 'ready' | 'failed';
 
 const MODEL_3D = /\.(step|stp|iges|igs|brep|stl|obj|3dm|ifc|fcstd|glb|gltf|3ds|fbx|ply|off|3mf)$/i;
+const RATIOS = [1, 2, 5, 10, 20, 25, 50, 100, 150, 200, 500, 1000];
 
 @Component({
   selector: 'app-viewer',
@@ -40,6 +41,18 @@ export class Viewer {
   activeLayout = signal('');
   hits = signal<Hit[] | null>(null);
   truncated = signal(false);
+
+  readonly ratios = RATIOS;
+  detectedRatio = signal<number | undefined>(undefined);
+  // the user's choice for each layout; without one the detected ratio applies
+  private chosenRatios = signal<Record<string, number | undefined>>({});
+  chosenRatio = computed(() => this.chosenRatios()[this.activeLayout()]);
+  ratio = computed(() => this.chosenRatio() ?? this.detectedRatio() ?? 1);
+  private editingRatio = signal(false);
+  customRatio = computed(() => {
+    const chosen = this.chosenRatio();
+    return this.editingRatio() || (chosen !== undefined && !RATIOS.includes(chosen));
+  });
 
   ready = computed(() => this.status() === 'ready');
   // shown from the start of loading: the engine frames the drawing once, so the canvas must
@@ -90,6 +103,7 @@ export class Viewer {
     this.layers.set([]);
     this.layouts.set([]);
     this.hits.set(null);
+    this.chosenRatios.set({});
     this.is3d.set(MODEL_3D.test(name));
     if (!/\.(dwg|dxf)$/i.test(name)) {
       this.fail(
@@ -113,7 +127,7 @@ export class Viewer {
         return;
       }
       this.layouts.set(this.engine.layouts());
-      this.activeLayout.set(this.engine.activeLayout());
+      this.syncLayout();
       this.status.set('ready');
     } catch (error) {
       console.error(error);
@@ -144,7 +158,35 @@ export class Viewer {
 
   setLayout(id: string) {
     this.engine!.setLayout(id);
-    this.activeLayout.set(id);
+    this.syncLayout();
+  }
+
+  private syncLayout() {
+    this.activeLayout.set(this.engine!.activeLayout());
+    this.detectedRatio.set(this.engine!.detectRatio());
+    this.editingRatio.set(false);
+    this.engine!.setRatio(this.ratio());
+  }
+
+  selectRatio(value: string) {
+    this.editingRatio.set(value === 'custom');
+    if (value !== 'custom') {
+      this.chooseRatio(value === 'auto' ? undefined : Number(value));
+    }
+  }
+
+  setCustomRatio(input: HTMLInputElement) {
+    const ratio = input.valueAsNumber;
+    if (ratio > 0) {
+      this.chooseRatio(ratio);
+    } else {
+      input.value = String(this.ratio());
+    }
+  }
+
+  private chooseRatio(ratio?: number) {
+    this.chosenRatios.update(chosen => ({...chosen, [this.activeLayout()]: ratio}));
+    this.engine!.setRatio(this.ratio());
   }
 
   search(query: string) {
@@ -163,7 +205,7 @@ export class Viewer {
 
   async goTo(hit: Hit) {
     await this.engine!.goTo(hit);
-    this.activeLayout.set(this.engine!.activeLayout());
+    this.syncLayout();
   }
 
   fit() {
