@@ -124,7 +124,14 @@ export function scaleMeasurements(db: AcDbDatabase) {
   // only measurements ask for units; the others are coordinates and typed input
   formatter.formatLength = (value, options) => {
     const length = options?.showUnits ? value * factor : value;
-    return forceMetric ? metric.formatLength(length, options) : format(length, options);
+    const write = (value: number) =>
+      forceMetric ? metric.formatLength(value, options) : format(value, options);
+    // without decimals, the library also strips the zeros of the number itself: 100.3 -> 1
+    const rounded = Math.round(length);
+    if (db.luprec >= 0.5 || !usesDecimals(db) || Math.abs(length - rounded) < 1e-9) {
+      return write(length);
+    }
+    return (options?.showApproximate ? '~ ' : '') + write(rounded);
   };
   const areaFormatter: typeof formatter = Object.create(formatter);
   areaFormatter.formatLength = (value, options) => formatter.formatLength(value * factor, options);
@@ -148,6 +155,11 @@ function metricDatabase(db: AcDbDatabase): AcDbDatabase {
     },
   });
 }
+
+const usesDecimals = ({lunits}: AcDbDatabase) =>
+  lunits !== AcDbLinearUnits.Scientific &&
+  (forceMetric ||
+    (lunits !== AcDbLinearUnits.Architectural && lunits !== AcDbLinearUnits.Fractional));
 
 const areaDatabase = (db: AcDbDatabase) => areaDatabases.get(db) ?? db;
 
