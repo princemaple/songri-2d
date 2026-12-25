@@ -1,0 +1,30 @@
+{
+  "extends": ["config:recommended", "schedule:automergeDaily"],
+  "labels": ["dependencies"],
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true,
+      "matchPackageNames": ["!/^@angular/", "!/typescript/"]
+    },
+    {
+      "matchUpdateTypes": ["patch", "pin", "digest"],
+      "automerge": true,
+      "matchPackageNames": ["/typescript/"]
+    },
+    {
+      "matchUpdateTypes": ["patch", "pin", "digest"],
+      "automerge": true,
+      "matchPackageNames": ["/^@angular/"]
+    },
+    {
+      "description": "cad-simple-viewer pins exact peer versions; move the whole set together, by hand",
+      "matchPackageNames": ["@mlightcad/**", "three", "lodash-es", "@velipso/polybool"],
+      "groupName": "cad engine",
+      "automerge": false
+    }
+  ],
+  "minimumReleaseAge": "1 day",
+  "rangeStrategy": "update-lockfile",
+  "prHourlyLimit": 10
+}

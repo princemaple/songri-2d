@@ -1,0 +1,20 @@
+<header class="flex items-center justify-center gap-4 py-2">
+  <img
+    class="max-w-[160px]"
+    src="https://files.songri.com/public/assets/songri-logo-with-horizontal-text.png"
+    alt="松日"
+  />
+  <h1 class="m-0 text-xl">2D 图纸查看器</h1>
+</header>
+
+<app-viewer />
+
+<footer class="flex justify-end gap-3 px-2 py-0.5 text-xs opacity-60">
+  <span>
+    DWG 解析：<a href="https://github.com/mlightcad/libredwg-web">LibreDWG</a>（<a
+      href="workers/LICENSE"
+      >GPL-3.0</a
+    >）
+  </span>
+  <span>构建时间 {{ builtAt }}</span>
+</footer>

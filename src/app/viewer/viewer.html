@@ -1,0 +1,120 @@
+<div class="flex flex-wrap items-center gap-2 border-y border-gray-200 px-3 py-2">
+  <button mat-flat-button (click)="input.click()" [disabled]="status() === 'loading'">
+    打开图纸
+  </button>
+  <input #input type="file" accept=".dwg,.dxf" hidden (change)="openFile(input)" />
+  <button mat-stroked-button (click)="fit()" [disabled]="!ready()">适应窗口</button>
+  <button mat-stroked-button (click)="run('measuredistance')" [disabled]="!ready()">测距离</button>
+  <button mat-stroked-button (click)="run('measurearea')" [disabled]="!ready()">测面积</button>
+  <button mat-stroked-button (click)="run('clearmeasurements')" [disabled]="!ready()">
+    清除测量
+  </button>
+  <button mat-stroked-button (click)="run('switchbg')" [disabled]="!ready()">切换背景</button>
+  <button mat-stroked-button (click)="savePng()" [disabled]="!ready()">导出 PNG</button>
+  <span class="ml-auto truncate text-sm opacity-60">{{ fileName() }}</span>
+</div>
+
+<div class="flex min-h-0 flex-1">
+  @if (ready()) {
+  <aside class="flex w-72 shrink-0 flex-col border-r border-gray-200 text-sm">
+    <form class="flex gap-2 p-2" (submit)="$event.preventDefault(); search(query.value)">
+      <input
+        #query
+        type="search"
+        placeholder="查找图中文字"
+        aria-label="查找图中文字"
+        class="min-w-0 flex-1 rounded border border-solid border-gray-300 px-2 py-1"
+      />
+      <button type="submit" class="cursor-pointer px-2">查找</button>
+    </form>
+    @if (hits(); as found) {
+    <div class="flex items-center justify-between px-3 py-1">
+      <span class="font-medium">
+        {{ found.length ? '找到 ' + found.length + (truncated() ? '+' : '') + ' 处' : '没有找到' }}
+      </span>
+      <button mat-button (click)="hits.set(null)">关闭</button>
+    </div>
+    <ul class="m-0 max-h-1/2 shrink-0 list-none overflow-auto border-b border-gray-200 p-0">
+      @for (hit of found; track $index) {
+      <li>
+        <button
+          type="button"
+          class="w-full cursor-pointer truncate border-0 bg-transparent px-3 py-1 text-left"
+          [title]="hit.layoutName + ': ' + hit.text"
+          (click)="goTo(hit)"
+        >
+          {{ hit.text }}
+        </button>
+      </li>
+      }
+    </ul>
+    }
+    <div class="flex items-center justify-between px-3 py-1">
+      <span class="font-medium">图层</span>
+      <button mat-button (click)="showAll()" [disabled]="allVisible()">全部显示</button>
+    </div>
+    <ul class="m-0 min-h-0 flex-1 list-none overflow-auto p-0">
+      @for (layer of layers(); track layer.name) {
+      <li class="flex items-center gap-2 px-3 py-1">
+        <label class="flex min-w-0 flex-1 cursor-pointer items-center gap-2" [title]="layer.name">
+          <input type="checkbox" [checked]="isVisible(layer)" (change)="toggle(layer)" />
+          <span
+            class="size-3 shrink-0 rounded-sm border border-solid border-gray-300"
+            [style.background]="layer.cssColor"
+          ></span>
+          <span class="truncate" [class.opacity-40]="!isVisible(layer)">{{ layer.name }}</span>
+        </label>
+        <button
+          type="button"
+          class="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-xs text-sky-700"
+          (click)="isolate(layer)"
+        >
+          单独
+        </button>
+      </li>
+      }
+    </ul>
+  </aside>
+  }
+
+  <main class="flex min-w-0 flex-1 flex-col">
+    <div class="relative min-h-0 flex-1">
+      <div #host class="absolute inset-0 isolate overflow-hidden"></div>
+      @if (status() === 'empty') {
+      <p class="absolute inset-0 m-0 flex items-center justify-center bg-white opacity-60">
+        拖入 DWG 或 DXF 图纸，或点击“打开图纸”。文件只在本机读取，不会上传。
+      </p>
+      } @if (status() === 'loading') {
+      <p role="status" class="absolute inset-0 m-0 flex items-center justify-center bg-white">
+        正在打开图纸…
+      </p>
+      } @if (status() === 'failed') {
+      <div
+        role="alert"
+        class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white"
+      >
+        <span>{{ error() }}</span>
+        @if (is3d()) {
+        <a href="https://3d.songri.com">打开 3D 查看器</a>
+        }
+      </div>
+      }
+    </div>
+    @if (ready() && layouts().length > 1) {
+    <nav aria-label="布局" class="flex shrink-0 overflow-x-auto border-t border-gray-200 text-sm">
+      @for (layout of layouts(); track layout.id) {
+      <button
+        type="button"
+        class="shrink-0 cursor-pointer border-0 px-3 py-1"
+        [class.bg-sky-100]="activeLayout() === layout.id"
+        [class.bg-transparent]="activeLayout() !== layout.id"
+        [attr.aria-pressed]="activeLayout() === layout.id"
+        (click)="setLayout(layout.id)"
+      >
+        {{ layout.name === 'Model' ? '模型' : layout.name }}
+      </button>
+      }
+    </nav>
+    }
+  </main>
+</div>

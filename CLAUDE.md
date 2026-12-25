@@ -1,0 +1,18 @@
+# songri-2d
+
+Browser DWG/DXF viewer (Angular, zoneless) built on `@mlightcad/cad-simple-viewer`. Files are read locally; nothing is uploaded. Sibling of `songri-3d`.
+
+## Commands
+
+- `bun run start` dev server, `bun run build`, `bun run lint`, `bun run fmt:check`
+- `bun run deploy` builds and deploys the Cloudflare Worker to `2d.songri.com` (see `cloudflare.config.ts`)
+
+## Notes
+
+- `src/app/build-info.ts` is generated (gitignored) by `scripts/build-info.mjs`. If you call `ng serve` / `ng build` directly, run `bun run build-info` first.
+- The `@mlightcad/*` packages, `three` and `lodash-es` must move together: the viewer pins exact peer versions, and the converter has to match its `data-model`.
+- `src/app/viewer/engine.ts` pulls in several MB. Only import it dynamically (type imports are fine).
+- LibreDWG is GPL-3.0. It stays in its own worker file, copied to `workers/` with its licence; keep the credit in the footer.
+- A damaged DWG "opens" as an empty drawing without an error, so `Engine.open` treats an empty drawing as a failure.
+- Fonts are fetched at runtime from jsDelivr (`mlightcad/cad-data`). Many are proprietary, so don't copy them into this repo without a licence.
+- `#file=<url>` loads a remote file (the host must allow CORS).

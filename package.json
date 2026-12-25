@@ -1,0 +1,53 @@
+{
+  "name": "songri-2d",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ng": "ng",
+    "build-info": "node scripts/build-info.mjs",
+    "prestart": "bun run build-info",
+    "start": "ng serve",
+    "prebuild": "bun run build-info",
+    "build": "ng build",
+    "prewatch": "bun run build-info",
+    "watch": "ng build --watch --configuration development",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "deploy": "bun run build && cf deploy ./dist/songri-2d/browser",
+    "cf:whoami": "cf auth whoami"
+  },
+  "dependencies": {
+    "@angular/cdk": "22.3.4",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/material": "22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@mlightcad/cad-simple-viewer": "1.9.0",
+    "@mlightcad/data-model": "1.16.31",
+    "@mlightcad/libredwg-converter": "3.16.31",
+    "@mlightcad/mtext-parser": "1.5.8",
+    "@mlightcad/mtext-renderer": "0.13.19",
+    "@mlightcad/three-renderer": "1.9.0",
+    "@velipso/polybool": "^1.1.1",
+    "lodash-es": "4.17.21",
+    "rxjs": "~7.8.0",
+    "three": "^0.186.1",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
+    "@tailwindcss/postcss": "^4.1.0",
+    "cf": "^1.0.0",
+    "oxfmt": "^0.78.0",
+    "oxlint": "^1.73.0",
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.1.10",
+    "typescript": "~6.0.3"
+  }
+}
