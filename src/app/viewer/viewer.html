@@ -9,13 +9,12 @@
   <button mat-stroked-button (click)="run('clearmeasurements')" [disabled]="!ready()">
     清除测量
   </button>
-  <label class="flex items-center gap-1 text-sm" title="测量结果按此比例换算为实际尺寸">
-    比例
+  <label class="ratio" title="测量结果按此比例换算为实际尺寸">
+    <span>比例</span>
     <select
       #ratioSelect
-      class="w-52 rounded border border-solid border-gray-300 bg-transparent px-2 py-1"
       [disabled]="!ready()"
-      [class.border-amber-500]="ready() && !detectedRatio() && !chosenRatio()"
+      [class.undetected]="ready() && !detectedRatio() && !chosenRatio()"
       (change)="selectRatio(ratioSelect.value)"
     >
       <option value="auto" [selected]="!customRatio() && !chosenRatio()">
@@ -31,15 +30,14 @@
     </select>
   </label>
   @if (ready() && customRatio()) {
-  <label class="flex items-center gap-1 text-sm">
-    1:
+  <label class="ratio">
+    <span>1:</span>
     <input
       #ratioInput
       type="number"
       min="0"
       step="any"
       aria-label="自定义比例"
-      class="w-20 rounded border border-solid border-gray-300 px-2 py-1"
       [value]="ratio()"
       (change)="setCustomRatio(ratioInput)"
     />

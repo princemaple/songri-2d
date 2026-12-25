@@ -21,6 +21,7 @@ const RATIOS = [1, 2, 5, 10, 20, 25, 50, 100, 150, 200, 500, 1000];
   imports: [MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './viewer.html',
+  styleUrl: './viewer.scss',
   host: {
     class: 'flex min-h-0 flex-1 flex-col',
     '(window:hashchange)': 'loadFromHash()',
