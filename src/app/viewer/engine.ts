@@ -34,6 +34,18 @@ export interface Layout {
 
 const DWG_WORKER = 'workers/libredwg-parser-worker.js';
 const MTEXT_WORKER = 'workers/mtext-renderer-worker.js';
+const DWG_WASM = 'workers/libredwg-web.wasm';
+
+/** Fills the browser cache, so that the first drawing doesn't wait for these downloads. */
+export async function preloadWorkers() {
+  await Promise.all(
+    [DWG_WORKER, DWG_WASM, MTEXT_WORKER].map(async url => {
+      const response = await fetch(url, {priority: 'low'});
+      // an unread body may never be downloaded in full
+      await response.arrayBuffer();
+    }),
+  );
+}
 
 /**
  * Wraps the CAD engine, which is a page-wide singleton. This module is large, so it must only be

@@ -63,7 +63,19 @@ export class Viewer {
   allVisible = computed(() => this.layers().every(layer => this.isVisible(layer)));
 
   constructor() {
-    afterNextRender(() => this.loadFromHash());
+    afterNextRender(() => {
+      this.loadFromHash();
+      this.preload();
+    });
+  }
+
+  private async preload() {
+    try {
+      const {preloadWorkers} = await import('./engine');
+      await preloadWorkers();
+    } catch {
+      // opening a drawing tries again and reports the failure
+    }
   }
 
   openFile(input: HTMLInputElement) {
